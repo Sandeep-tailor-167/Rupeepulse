@@ -1,0 +1,33 @@
+"""Import all models so Alembic/SQLAlchemy see them."""
+from app.database.models.identity import (  # noqa: F401
+    GmailAccount,
+    GmailAccountStatus,
+    GmailSyncState,
+    GmailVerifyStatus,
+    OAuthConnection,
+    OAuthProvider,
+    SyncJob,
+    SyncJobStatus,
+    User,
+)
+from app.database.models.finance import (  # noqa: F401
+    AccountBalance,
+    AIConversation,
+    Budget,
+    CategoryCorrection,
+    FinancialAccount,
+    FinancialAccountType,
+    IncomeFrequency,
+    IncomeSource,
+    MonthlySummary,
+    PaymentApp,
+    RecurringFrequency,
+    RecurringPayment,
+    RecurringStatus,
+    SavingsGoal,
+    Transaction,
+    TransactionCategory,
+    TransactionDirection,
+    TransactionSource,
+    TransactionStatus,
+)

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RupeePulse — Understand Your Money</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="jungle-dots">
+  <canvas id="dotMatrixBg" aria-hidden="true"></canvas>
+  <div style="position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;">
+    <header class="page-header">
+      <a class="brand" href="index.html">
+        <span class="brand__mark"><span class="ms" aria-hidden="true">eco</span></span>
+        <span class="brand__name">RupeePulse</span>
+      </a>
+      <nav class="flex gap-2">
+        <a class="btn btn--ghost btn--sm" href="login.html">Sign in</a>
+        <a class="btn btn--primary btn--sm" href="login.html">Get started</a>
+      </nav>
+    </header>
+    <main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;">
+      <span class="chip chip--accent" style="margin-bottom:24px;">AI-powered · Privacy-first · India-focused</span>
+      <h1 class="display" style="font-size:clamp(36px,6vw,64px);margin:0 0 16px;max-width:760px;">
+        Understand your money. Predict your spending. Take control of your financial future.
+      </h1>
+      <p style="max-width:560px;color:var(--jungle-on-surface-variant);font-size:16px;margin:0 0 32px;">
+        RupeePulse reads your payment confirmation emails, builds a live financial profile,
+        and answers questions with real calculations — not guesses.
+      </p>
+      <a class="btn btn--primary" href="login.html" style="padding:14px 32px;">Continue with Google</a>
+      <p class="hint" style="margin-top:16px;">or <a href="login.html" style="color:var(--jungle-secondary);">sign in with email</a></p>
+    </main>
+  </div>
+  <script src="assets/js/dots.js"></script>
+  <script>
+    if (localStorage.getItem("rp_token")) window.location.href = "dashboard.html";
+  </script>
+</body>
+</html>

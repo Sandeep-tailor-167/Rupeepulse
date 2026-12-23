@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Env & secrets
+.env
+backend/.env
+
+# Databases / artifacts
+*.db
+backend/dev.db
+backend/empty_schema_ref.db
+
+# OS
+Thumbs.db
+.DS_Store
