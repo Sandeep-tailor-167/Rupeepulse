@@ -43,6 +43,7 @@ class GmailAccountOut(BaseModel):
     verify_status: str
     verified_at: datetime | None
     is_primary: bool
+    oauth_connected: bool = False
     last_synced_at: datetime | None
     last_error: str | None
     created_at: datetime

@@ -5,6 +5,7 @@ from app.database.models.identity import (  # noqa: F401
     GmailSyncState,
     GmailVerifyStatus,
     OAuthConnection,
+    ProcessedEmail,
     OAuthProvider,
     SyncJob,
     SyncJobStatus,

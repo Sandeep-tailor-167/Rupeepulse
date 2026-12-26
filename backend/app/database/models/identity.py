@@ -47,7 +47,7 @@ class OAuthProvider(str, enum.Enum):
 
 class OAuthConnection(Base):
     __tablename__ = "oauth_connections"
-    __table_args__ = (UniqueConstraint("user_id", "provider", name="uq_oauth_user_provider"),)
+    __table_args__ = (UniqueConstraint("provider", "provider_sub", name="uq_oauth_provider_sub"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -103,6 +103,10 @@ class GmailAccount(Base):
         DateTime, server_default=func.now(), onupdate=func.now()
     )
 
+    @property
+    def oauth_connected(self) -> bool:
+        return self.oauth_connection_id is not None
+
     user: Mapped[User] = relationship(back_populates="gmail_accounts")
     sync_state: Mapped["GmailSyncState | None"] = relationship(
         back_populates="gmail_account", uselist=False, cascade="all, delete-orphan"
@@ -126,6 +130,21 @@ class GmailSyncState(Base):
     )
 
     gmail_account: Mapped[GmailAccount] = relationship(back_populates="sync_state")
+
+
+class ProcessedEmail(Base):
+    """Tracks which Gmail message ids have already been through the pipeline
+    so re-syncs don't re-fetch bodies or re-run extraction."""
+    __tablename__ = "processed_emails"
+    __table_args__ = (UniqueConstraint("gmail_account_id", "message_id", name="uq_processed_gmail_msg"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    gmail_account_id: Mapped[int] = mapped_column(
+        ForeignKey("gmail_accounts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    message_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    outcome: Mapped[str] = mapped_column(String(20), nullable=False)  # transaction|bill|noise|duplicate|failed
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
 class SyncJobStatus(str, enum.Enum):

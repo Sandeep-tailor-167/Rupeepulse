@@ -8,7 +8,8 @@
     title: "Transactions, Cadence & Category Rollover",
     subtitle: "Every receipt, bills included — sort and filter the complete payment history",
     headerExtra: `<div class="seg" id="presetSeg">
-      <button data-preset="today" class="active">Today</button>
+      <button data-preset="all" class="active">All</button>
+      <button data-preset="today">Today</button>
       <button data-preset="yesterday">Yesterday</button>
       <button data-preset="this_week">This week</button>
       <button data-preset="last_week">Last week</button>
@@ -21,7 +22,7 @@
 
   const fmt = RP.anim.formatINR;
   const state = {
-    preset: "today", sort: "date", order: "desc", page: 1, pageSize: 50,
+    preset: "all", sort: "date", order: "desc", page: 1, pageSize: 50,
     category: "", direction: "", q: "", categories: [], apps: [], total: 0,
   };
 
@@ -131,7 +132,7 @@
     const dt = document.getElementById("dateTo")?.value;
     if (df) params.set("date_from", df);
     if (dt) params.set("date_to", dt);
-    if (df || dt) params.delete("preset");
+    if (df || dt || state.preset === "all") params.delete("preset");
 
     const [data, rollover] = await Promise.all([
       RP.api.get("/transactions?" + params.toString()),
@@ -149,7 +150,7 @@
     document.getElementById("ledgerTitle").textContent =
       `Payment history · ${presetLabel()}`;
     if (!items.length) {
-      body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="ms" aria-hidden="true">receipt_long</span>No transactions for this selection.</div></td></tr>`;
+      body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="ms" aria-hidden="true">receipt</span>No transactions for this selection.</div></td></tr>`;
       return;
     }
     body.innerHTML = "";

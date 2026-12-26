@@ -1,12 +1,16 @@
 """RupeePulse API entrypoint."""
+import logging
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.routes import (
     accounts,
+    advisor,
     auth,
     budgets,
     gmail,
@@ -32,8 +36,29 @@ app.add_middleware(
 )
 
 for r in (auth, gmail, transactions, accounts, income, budgets, savings,
-          subscriptions, profile, sync):
+          subscriptions, profile, sync, advisor):
     app.include_router(r.router, prefix="/api")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
+
+
+@app.exception_handler(SQLAlchemyError)
+async def db_error_handler(request: Request, exc: SQLAlchemyError):
+    """Return a clean 503 instead of a raw traceback when the DB is down
+    or credentials are wrong — the frontend shows detail as-is."""
+    logging.getLogger("rupeepulse").error("database error on %s: %s", request.url.path, exc)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Database unavailable — check the MySQL connection in backend/.env"},
+    )
 
 
 @app.get("/api/health")

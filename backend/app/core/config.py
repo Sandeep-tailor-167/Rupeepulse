@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     granite_model: str = "granite4.2:3b"
 
     redis_url: str = "redis://localhost:6379/0"
+    celery_broker_url: str = "redis://localhost:6379/0"
+
+    gmail_pubsub_topic: str = ""          # projects/<proj>/topics/<topic>
+    sync_batch_size: int = 25             # messages fetched per Gmail API page
+    sync_max_results: int = 5000          # cap for historical discovery
+    ollama_timeout_seconds: int = 60
 
     @property
     def google_oauth_configured(self) -> bool:

@@ -12,7 +12,8 @@
   if (!main) return;
 
   const fmt = RP.anim.formatINR;
-  const state = { income: null, emails: [], apps: [], accounts: [], bills: [], cats: [] };
+  const state = { income: null, emails: [], apps: [], accounts: [], bills: [], cats: [],
+                  syncProgress: {} };
 
   main.innerHTML = `
     <div class="notice" id="verifyBanner" style="display:none;margin-bottom:24px;">
@@ -45,11 +46,14 @@
             </div>
           </div>
           <div id="emailList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
-          <div class="flex" style="gap:8px;">
-            <input id="newEmailInput" type="email" class="input" style="flex:1;" placeholder="Add another email (e.g. work@gmail.com)">
+          <div class="flex" style="gap:8px;flex-wrap:wrap;">
+            <button class="btn btn--primary btn--sm" id="connectGmailBtn">
+              <span class="ms" aria-hidden="true">mail</span> Connect with Google
+            </button>
+            <input id="newEmailInput" type="email" class="input" style="flex:1;min-width:180px;" placeholder="Add another email (e.g. work@gmail.com)">
             <button class="btn btn--ghost btn--sm" id="addEmailBtn">+ Add email</button>
           </div>
-          <p class="hint" style="margin-top:8px;">Gmail OAuth connect lands in Phase 2 — added addresses are stored now and verified once credentials exist.</p>
+          <p class="hint" style="margin-top:8px;">Connect a Gmail account to auto-import bank &amp; wallet alerts. Read-only access — RupeePulse never sends or modifies mail.</p>
         </section>
 
         <section class="card">
@@ -174,13 +178,21 @@
       const row = document.createElement("div");
       row.className = "tx-row";
       const synced = acc.last_synced_at ? new Date(acc.last_synced_at).toLocaleString() : "never";
+      const prog = state.syncProgress[acc.id];
+      const statusChip = prog && prog.phase !== "completed" && prog.phase !== "failed"
+        ? `<span class="chip">Syncing ${prog.current || 0}/${prog.total || "…"} · ${prog.transactions || 0} txns</span>`
+        : (prog && prog.phase === "failed"
+          ? `<span class="chip" style="color:var(--jungle-error);">Sync failed</span>`
+          : `<span class="chip">${escapeHtml(acc.status)}</span>`);
       row.innerHTML = `
         <div class="tx-row__main">
           <p class="tx-row__title">${escapeHtml(acc.email_address)} ${acc.is_primary ? `<span class="tag">Primary</span>` : ""} ${verifyBadge(acc)}</p>
-          <p class="tx-row__meta">Status: ${escapeHtml(acc.status)} · Last sync: ${escapeHtml(synced)}${acc.last_error ? ` · <span style="color:var(--jungle-error);">${escapeHtml(acc.last_error)}</span>` : ""}</p>
+          <p class="tx-row__meta">${statusChip} · Last sync: ${escapeHtml(synced)}${acc.last_error ? ` · <span style="color:var(--jungle-error);">${escapeHtml(acc.last_error)}</span>` : ""}</p>
         </div>
         <div class="tx-row__side">
-          <button class="btn btn--ghost btn--sm" data-verify="${acc.id}">Verify</button>
+          ${acc.oauth_connected ? `<button class="btn btn--ghost btn--sm" data-sync="${acc.id}">Sync now</button>
+          <button class="btn btn--ghost btn--sm" data-resync="${acc.id}" title="Re-process all discovered emails with current rules">Re-sync all</button>
+          <button class="btn btn--ghost btn--sm" data-verify="${acc.id}">Verify</button>` : `<span class="tag tag--pending">Not connected</span>`}
           <button class="btn--danger" data-delmail="${acc.id}">Disconnect</button>
         </div>`;
       list.appendChild(row);
@@ -236,7 +248,7 @@
     const list = document.getElementById("billsList");
     list.innerHTML = "";
     if (!state.bills.length) {
-      list.innerHTML = `<p class="hint">No bills yet — auto-detected candidates will appear here after Gmail sync (Phase 2).</p>`;
+      list.innerHTML = `<p class="hint">No bills yet — recurring payments auto-detected from synced emails will appear here as candidates.</p>`;
       return;
     }
     state.bills.forEach((b) => {
@@ -274,6 +286,18 @@
     if (d) { await RP.api.del(`/income/${d.dataset.del}`); load(); }
   });
 
+  document.getElementById("connectGmailBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("connectGmailBtn");
+    btn.disabled = true;
+    try {
+      const res = await RP.api.get("/gmail/connect");
+      window.location.href = res.auth_url;
+    } catch (err) {
+      alert(err.message);
+      btn.disabled = false;
+    }
+  });
+
   document.getElementById("addEmailBtn").addEventListener("click", async () => {
     const email = document.getElementById("newEmailInput").value.trim();
     if (!email) return;
@@ -286,6 +310,27 @@
   document.getElementById("emailList").addEventListener("click", async (e) => {
     const v = e.target.closest("[data-verify]");
     const d = e.target.closest("[data-delmail]");
+    const rs = e.target.closest("[data-resync]");
+    const s = e.target.closest("[data-sync]");
+    if (rs) {
+      if (!confirm("Re-process ALL discovered emails with current rules? Already-stored transactions are kept (deduped); previously-skipped emails get another chance.")) return;
+      rs.disabled = true; rs.textContent = "Queuing…";
+      try {
+        await RP.api.post(`/gmail/accounts/${rs.dataset.resync}/sync?reprocess=true`);
+        state.syncProgress[Number(rs.dataset.resync)] = { phase: "queued", current: 0, total: 0, transactions: 0 };
+        renderEmails();
+      } catch (err) { alert(err.message); renderEmails(); }
+      return;
+    }
+    if (s) {
+      s.disabled = true; s.textContent = "Queuing…";
+      try {
+        const res = await RP.api.post(`/gmail/accounts/${s.dataset.sync}/sync`);
+        state.syncProgress[Number(s.dataset.sync)] = { phase: "queued", current: 0, total: 0, transactions: 0 };
+        renderEmails();
+      } catch (err) { alert(err.message); renderEmails(); }
+      return;
+    }
     if (v) {
       const btn = v;
       btn.disabled = true; btn.textContent = "Verifying…";
@@ -372,6 +417,36 @@
 
   function escapeHtml(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  /* ================= SSE: sync progress ================= */
+  if (window.RP.subscribeEvents) {
+    RP.subscribeEvents({
+      onEvent(type, data) {
+        if (type === "gmail_sync_progress" && data && data.gmail_account_id) {
+          const id = data.gmail_account_id;
+          if (data.phase === "completed" || data.phase === "failed") {
+            state.syncProgress[id] = data;
+            setTimeout(() => { delete state.syncProgress[id]; load(); }, 4000);
+          } else {
+            state.syncProgress[id] = data;
+          }
+          renderEmails();
+        } else if (type === "transactions_updated") {
+          load();
+        }
+      },
+    });
+  }
+
+  /* ================= OAuth callback landing ================= */
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get("gmail_connected")) {
+    history.replaceState(null, "", "profile.html");
+    setTimeout(load, 300);
+  } else if (qs.get("gmail_error")) {
+    alert("Gmail connect failed: " + qs.get("gmail_error"));
+    history.replaceState(null, "", "profile.html");
   }
 
   load().catch((err) => {

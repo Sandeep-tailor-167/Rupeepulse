@@ -14,6 +14,7 @@ from app.schemas import (
     TransactionListOut,
     TransactionOut,
 )
+from app.realtime import events
 from app.services import transaction_service
 from app.services.category_service import SYSTEM_CATEGORIES, is_valid_category
 
@@ -93,6 +94,7 @@ def create_transaction(
         )
     except ValueError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
+    events.publish_event(user.id, "transactions_updated", {"manual": True})
     return _tx_out(t)
 
 
@@ -126,4 +128,5 @@ def correct_category(
         t = transaction_service.correct_category(db, user.id, transaction_id, payload.category)
     except transaction_service.CorrectionError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
+    events.publish_event(user.id, "transactions_updated", {"category_corrected": transaction_id})
     return _tx_out(t)

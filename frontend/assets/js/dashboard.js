@@ -33,7 +33,7 @@
             <span class="mono" id="advisorDelta" style="font-size:14px;font-weight:600;color:var(--jungle-secondary);"></span>
           </div>
           <p id="advisorHeadline" style="margin:0;font-size:14px;line-height:1.6;">
-            Ask a question below. The advisory agent connects in a later phase — your figures on this page are live from your verified data.
+            Ask a question below — answers are computed live from your verified spending, budgets, and bills.
           </p>
           <div class="delta-grid" id="advisorBreakdown"></div>
         </div>
@@ -89,10 +89,10 @@
 
         <article class="card">
           <div class="card__head">
-            <h2>Today's Transactions</h2>
+            <h2>This Month's Transactions</h2>
             <span class="chip chip--warn" id="editLeftChip">1 edit per transaction</span>
           </div>
-          <p class="sub" style="margin-top:-8px;">Includes bills due today · category editable once, then permanent</p>
+          <p class="sub" style="margin-top:-8px;">Full month so far · recurring bills tagged · today's items editable once</p>
           <div class="tx-list" id="todayList"><p class="hint">Loading…</p></div>
         </article>
       </aside>
@@ -102,7 +102,7 @@
   async function load() {
     const [summary, today, rollover, goal, income] = await Promise.all([
       RP.api.get("/profile/summary"),
-      RP.api.get("/transactions?preset=today&page_size=100"),
+      RP.api.get("/transactions?preset=this_month&page_size=100"),
       RP.api.get("/budgets/rollover"),
       RP.api.get("/savings/goal"),
       RP.api.get("/income"),
@@ -115,6 +115,7 @@
   }
 
   function renderAll(today) {
+    state.today = today;
     renderGreeting();
     renderAdvisor();
     renderDonut();
@@ -127,12 +128,17 @@
     const s = state.summary;
     const user = JSON.parse(localStorage.getItem("rp_user") || "{}");
     const name = user.display_name || "there";
+    const status = (s && s.profile_status) || "INITIAL";
     const el = document.getElementById("greeting");
     if (!s || !s.transaction_count) {
-      el.innerHTML = `Hey ${name}, your profile is <strong>INITIAL</strong> — connect a Gmail account in Profile to start discovering transactions.`;
+      el.innerHTML = status === "SYNCING"
+        ? `Hey ${name}, your profile is <strong>SYNCING</strong> — mail sync is running; transactions appear here as they're found.`
+        : `Hey ${name}, your profile is <strong>${escapeHtml(status)}</strong> — connect a Gmail account in Profile to start discovering transactions.`;
       return;
     }
     el.innerHTML = `Hey ${name}, ${s.month} so far: <strong class="mono">${fmt(s.total_expense)}</strong> spent across <strong class="mono">${s.transaction_count}</strong> transactions.`;
+    const amtEl = el.querySelector(".mono");
+    if (amtEl) RP.anim.animateNumber(amtEl, s.total_expense, { prefix: "₹" });
   }
 
   const CHIPS = [
@@ -150,18 +156,40 @@
       b.type = "button";
       b.className = "advisor-chip";
       b.innerHTML = `<span class="ms" aria-hidden="true">${ic}</span>${q}`;
-      b.addEventListener("click", () => { document.getElementById("advisorInput").value = q; });
+      b.addEventListener("click", () => {
+        const input = document.getElementById("advisorInput");
+        input.value = q;
+        document.getElementById("advisorForm").requestSubmit();
+      });
       wrap.appendChild(b);
     });
   }
 
-  document.getElementById("advisorForm").addEventListener("submit", (e) => {
+  document.getElementById("advisorForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const input = document.getElementById("advisorInput");
-    if (!input.value.trim()) return;
-    document.getElementById("advisorHeadline").textContent =
-      "The advisory agent (Granite via Ollama) connects in Phase 3. For now, use the live figures around this panel — spending by category, budgets, and upcoming bills are all computed from your real data.";
+    const q = input.value.trim();
+    if (!q) return;
+    const headline = document.getElementById("advisorHeadline");
+    const delta = document.getElementById("advisorDelta");
+    const breakdown = document.getElementById("advisorBreakdown");
+    headline.textContent = "Thinking…";
+    delta.textContent = "";
+    breakdown.innerHTML = "";
     input.value = "";
+    try {
+      const res = await RP.api.post("/advisor/ask", { question: q });
+      headline.textContent = res.answer || "No answer.";
+      delta.textContent = res.delta || "";
+      (res.breakdown || []).forEach((row) => {
+        const d = document.createElement("div");
+        d.style.cssText = "display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--jungle-outline-variant);";
+        d.innerHTML = `<span>${escapeHtml(row.label)}</span><span class="mono">${escapeHtml(row.amount)}</span>`;
+        breakdown.appendChild(d);
+      });
+    } catch (err) {
+      headline.textContent = "Advisor unavailable: " + err.message;
+    }
   });
 
   const CAT_COLORS = ["#2B140E", "#C88A4B", "#6E735E", "#4A2218", "#565A48", "#8F5720"];
@@ -173,7 +201,7 @@
     document.getElementById("donutTotal").textContent = s ? `Total: ${fmt(s.total_expense)}` : "";
     wrap.innerHTML = ""; legend.innerHTML = "";
     if (!s || !s.spending_by_category.length) {
-      wrap.innerHTML = `<div class="empty-state"><span class="ms" aria-hidden="true">donut_large</span>No spending discovered yet</div>`;
+      wrap.innerHTML = `<div class="empty-state"><span class="ms" aria-hidden="true">pie_chart</span>No spending discovered yet</div>`;
       return;
     }
     const cats = s.spending_by_category.filter((c) => Number(c.spent) > 0);
@@ -197,9 +225,10 @@
     wrap.innerHTML = `<div style="position:relative;width:176px;height:176px;display:flex;align-items:center;justify-content:center;">
       ${svg}
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-        <span class="mono" style="font-size:16px;font-weight:700;">${fmt(s.total_expense)}</span>
+        <span class="mono" id="donutCenterTotal" style="font-size:16px;font-weight:700;">${fmt(s.total_expense)}</span>
         <span class="text-xs" style="color:var(--jungle-on-surface-variant);">Spent ${s.month}</span>
       </div></div>`;
+    RP.anim.animateNumber(document.getElementById("donutCenterTotal"), s.total_expense, { prefix: "₹" });
   }
 
   function renderPace() {
@@ -259,9 +288,12 @@
     const safeToday = income > 0 && s.days_left_in_month ? Math.max(0, Math.round((income - Number(s.total_expense) - Number(s.savings_goal)) / s.days_left_in_month)) : null;
 
     stats.innerHTML = `
-      <div><p class="stat__label">Bank Pool</p><p class="mono stat__value" style="font-size:14px;">${fmt(bankTotal)}</p><p class="text-xs" style="color:var(--jungle-primary);margin:2px 0 0;">${bankAccounts.length ? bankAccounts.map((a) => escapeHtml(a.name)).join(", ") : "No accounts"}</p></div>
-      <div><p class="stat__label">Wallets</p><p class="mono stat__value" style="font-size:14px;">${fmt(walletTotal)}</p><p class="text-xs" style="color:var(--jungle-secondary);margin:2px 0 0;">${wallets.length ? "Standalone" : "None"}</p></div>
-      <div><p class="stat__label">Safe Today</p><p class="mono stat__value stat__value--primary" style="font-size:14px;">${safeToday === null ? "–" : fmt(safeToday)}</p><p class="text-xs" style="color:var(--jungle-on-surface-variant);margin:2px 0 0;">${s.days_left_in_month} days left</p></div>`;
+      <div><p class="stat__label">Bank Pool</p><p class="mono stat__value" id="wBank" style="font-size:14px;">${fmt(bankTotal)}</p><p class="text-xs" style="color:var(--jungle-primary);margin:2px 0 0;">${bankAccounts.length ? bankAccounts.map((a) => escapeHtml(a.name)).join(", ") : "No accounts"}</p></div>
+      <div><p class="stat__label">Wallets</p><p class="mono stat__value" id="wWallet" style="font-size:14px;">${fmt(walletTotal)}</p><p class="text-xs" style="color:var(--jungle-secondary);margin:2px 0 0;">${wallets.length ? "Standalone" : "None"}</p></div>
+      <div><p class="stat__label">Safe Today</p><p class="mono stat__value stat__value--primary" id="wSafe" style="font-size:14px;">${safeToday === null ? "–" : fmt(safeToday)}</p><p class="text-xs" style="color:var(--jungle-on-surface-variant);margin:2px 0 0;">${s.days_left_in_month} days left</p></div>`;
+    RP.anim.animateNumber(document.getElementById("wBank"), bankTotal, { prefix: "₹" });
+    RP.anim.animateNumber(document.getElementById("wWallet"), walletTotal, { prefix: "₹" });
+    if (safeToday !== null) RP.anim.animateNumber(document.getElementById("wSafe"), safeToday, { prefix: "₹" });
   }
 
   function renderToday(today) {
@@ -269,7 +301,7 @@
     list.innerHTML = "";
     const items = (today && today.items) || [];
     if (!items.length) {
-      list.innerHTML = `<div class="empty-state"><span class="ms" aria-hidden="true">receipt_long</span>No transactions discovered yet today.<br><span class="hint">Connect Gmail in Profile to start syncing.</span></div>`;
+      list.innerHTML = `<div class="empty-state"><span class="ms" aria-hidden="true">receipt</span>No transactions discovered yet this month.<br><span class="hint">Connect Gmail in Profile and run a sync — or check Transactions → All for older history.</span></div>`;
       return;
     }
     state.categories = [];
@@ -329,9 +361,47 @@
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  document.getElementById("syncMailBtn").addEventListener("click", () => {
-    alert("Historical sync runs in Phase 2 once Gmail OAuth credentials are configured.");
+  document.getElementById("syncMailBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("syncMailBtn");
+    btn.disabled = true;
+    try {
+      const accounts = await RP.api.get("/gmail/accounts");
+      const connected = (accounts || []).filter((a) => a.oauth_connected);
+      if (!connected.length) {
+        alert("No Gmail account connected yet — go to Profile → Synced Emails → Connect with Google.");
+        return;
+      }
+      const acc = connected.find((a) => a.is_primary) || connected[0];
+      const res = await RP.api.post(`/gmail/accounts/${acc.id}/sync`);
+      alert(`Sync started for ${acc.email_address} (${res.mode}). Watch Profile → Synced Emails for progress.`);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
+
+  /* ---------- SSE: live updates when sync/mutations happen ---------- */
+  if (window.RP.subscribeEvents) {
+    RP.subscribeEvents({
+      onEvent(type) {
+        if (type === "transactions_updated" || type === "sync_completed" || type === "sync_failed") {
+          load().catch(() => {});
+        }
+      },
+    });
+  }
+  if (window.RP.subscribeProfile) {
+    RP.subscribeProfile((snap) => {
+      // Cheap repaint of summary-driven panels without refetching lists.
+      if (snap && typeof snap === "object") {
+        state.summary = snap;
+        renderGreeting();
+        renderDonut();
+        renderWallets();
+      }
+    });
+  }
 
   load().catch((err) => {
     document.getElementById("greeting").textContent = "Couldn't load profile: " + err.message;

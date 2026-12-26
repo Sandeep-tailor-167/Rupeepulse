@@ -75,6 +75,13 @@ def delete_bill(bill_id: int, user: User = Depends(get_current_user), db: Sessio
     return None
 
 
+@router.post("/detect")
+def detect_bills(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Manually trigger recurring-payment detection over synced transactions."""
+    from app.services.recurring_detection import detect_recurring
+    return detect_recurring(db, user.id)
+
+
 @router.post("/{bill_id}/confirm", response_model=RecurringPaymentOut)
 def confirm_bill(bill_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rp = db.scalar(select(RecurringPayment).where(RecurringPayment.id == bill_id, RecurringPayment.user_id == user.id))
