@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RupeePulse — Transactions &amp; Rollover</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="bg-jungle-bg jungle-dots text-jungle-on-surface font-body antialiased relative">
+  <canvas id="dotMatrixBg" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Primary Dark Surface #2B140E) -->
+    <aside class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen shrink-0 bg-[#2B140E] border-b lg:border-b-0 lg:border-r border-[#4A2218] p-5 flex flex-col gap-6 text-[#FAF9F7] overflow-y-auto">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="dashboard.html" class="flex items-center gap-2.5 group">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-[#4A2218] text-[#C88A4B] transition-transform duration-150 group-hover:-translate-y-0.5">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">eco</span>
+            </span>
+            <span class="font-display text-xl text-[#FAF9F7]">RupeePulse</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#4A2218] text-[#C88A4B] text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C88A4B]"></span>
+            Live
+          </span>
+        </div>
+
+        <nav aria-label="Main" class="flex flex-col gap-1">
+          <p class="px-3 text-xs font-semibold uppercase tracking-wider text-[#C9C0B5] mb-1">Menu</p>
+          <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="savings.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">event_repeat</span>
+            <span>Savings Schedule</span>
+          </a>
+          <a href="transactions.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-[#4A2218] text-[#C88A4B] font-medium text-sm border border-[#6E735E]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">receipt_long</span>
+            <span>Transactions &amp; Rollover</span>
+          </a>
+          <a href="profile.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">manage_accounts</span>
+            <span>Profile &amp; Bills</span>
+          </a>
+        </nav>
+        <!-- AI & Insights Navigation -->
+        <nav aria-label="Insights" class="flex flex-col gap-1">
+          <p class="px-3 text-xs font-semibold uppercase tracking-wider text-[#C9C0B5] mb-1">AI &amp; Insights</p>
+          <a href="#" data-chat class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg text-[#C88A4B]" aria-hidden="true">smart_toy</span>
+            <span>Advisory Chatbot</span>
+          </a>
+          <a href="transactions.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">upload_file</span>
+            <span>Transactions &amp; CSV</span>
+          </a>
+          <a href="transactions.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">swap_horiz</span>
+            <span>Category Rollover</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="mt-auto pt-4 border-t border-[#4A2218] flex flex-col gap-1">
+        <a href="profile.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">mail</span>
+            <span>Synced Emails</span>
+          </span>
+          <span id="synced-emails-count" class="font-mono text-xs px-2 py-0.5 rounded-full bg-[#4A2218] text-[#C88A4B]">–</span>
+        </a>
+        <a href="login.html" data-logout class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+            <span>Sign out</span>
+          </span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 lg:min-h-0">
+      <header class="bg-jungle-surface-low border-b border-jungle-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl text-jungle-on-surface">Transactions, Cadence &amp; Category Rollover</h1>
+          <p class="text-xs text-jungle-on-surface-variant">Every small &amp; large receipt, skipped days, and live category rollover</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-primary text-jungle-on-primary text-xs font-semibold">Daily</button>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Monthly</button>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Yearly</button>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Skipped days</button>
+        </div>
+      </header>
+
+      <main class="flex-1 min-h-0 p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start lg:items-stretch lg:overflow-hidden">
+
+        <!-- Left 8 Columns: Full Mail-Synced Ledger -->
+        <section class="lg:col-span-8 lg:min-h-0 lg:overflow-y-auto bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-6 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-jungle-on-surface">Payment History</h2>
+              <p class="text-xs text-jungle-on-surface-variant">All transactions — Gmail-synced, CSV-imported &amp; manual entries</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-range="today" class="range-btn px-3 py-1.5 rounded-full bg-jungle-primary text-jungle-on-primary text-xs font-semibold">Today</button>
+              <button type="button" data-range="week" class="range-btn px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Week</button>
+              <button type="button" data-range="month" class="range-btn px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Month</button>
+              <button type="button" data-range="all" class="range-btn px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">All</button>
+            </div>
+          </div>
+
+          <!-- Toolbar: search / filters / sort / add / import -->
+          <div class="flex flex-wrap items-center gap-2 p-3 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant">
+            <input id="txSearch" type="text" placeholder="Search merchant, UTR, app…" class="flex-1 min-w-40 rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm text-jungle-on-surface px-3 py-1.5">
+            <select id="txCategory" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-xs text-jungle-on-surface py-1.5 px-2">
+              <option value="">All categories</option>
+            </select>
+            <select id="txDirection" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-xs text-jungle-on-surface py-1.5 px-2">
+              <option value="">Debit + Credit</option>
+              <option value="debit">Debits</option>
+              <option value="credit">Credits</option>
+            </select>
+            <select id="txSource" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-xs text-jungle-on-surface py-1.5 px-2">
+              <option value="">All sources</option>
+              <option value="gmail">Gmail</option>
+              <option value="csv">CSV</option>
+              <option value="manual">Manual</option>
+            </select>
+            <select id="txSort" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-xs text-jungle-on-surface py-1.5 px-2">
+              <option value="date:desc">Newest first</option>
+              <option value="date:asc">Oldest first</option>
+              <option value="amount:desc">Amount: high → low</option>
+              <option value="amount:asc">Amount: low → high</option>
+              <option value="category:asc">Category A→Z</option>
+              <option value="merchant:asc">Merchant A→Z</option>
+              <option value="source:asc">Source A→Z</option>
+            </select>
+            <button type="button" id="addTxBtn" class="px-3 py-1.5 rounded bg-jungle-primary text-jungle-on-primary text-xs font-semibold">+ Add</button>
+            <label class="px-3 py-1.5 rounded bg-jungle-surface-high border border-jungle-outline-variant text-xs font-semibold text-jungle-primary cursor-pointer hover:border-jungle-primary">
+              Import CSV/Excel
+              <input id="importFile" type="file" accept=".csv,.xlsx,.xls" class="hidden">
+            </label>
+          </div>
+
+          <!-- Manual add form (hidden) -->
+          <div id="addTxForm" class="hidden flex flex-wrap items-end gap-2 p-3 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant">
+            <label class="flex flex-col gap-1 text-xs text-jungle-on-surface-variant">Date<input id="mDate" type="datetime-local" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm px-2 py-1.5"></label>
+            <label class="flex flex-col gap-1 text-xs text-jungle-on-surface-variant">Amount ₹<input id="mAmount" type="number" step="0.01" min="0.01" class="w-28 rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm px-2 py-1.5"></label>
+            <label class="flex flex-col gap-1 text-xs text-jungle-on-surface-variant">Type<select id="mDirection" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm px-2 py-1.5"><option value="debit">Debit</option><option value="credit">Credit</option></select></label>
+            <label class="flex flex-col gap-1 text-xs text-jungle-on-surface-variant">Merchant<input id="mMerchant" type="text" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm px-2 py-1.5"></label>
+            <label class="flex flex-col gap-1 text-xs text-jungle-on-surface-variant">Category<select id="mCategory" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm px-2 py-1.5"></select></label>
+            <label class="flex flex-col gap-1 text-xs text-jungle-on-surface-variant">App/Mode<input id="mApp" type="text" placeholder="UPI, Card…" class="rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm px-2 py-1.5"></label>
+            <button type="button" id="mSave" class="px-4 py-2 rounded bg-jungle-primary text-jungle-on-primary text-xs font-semibold">Save</button>
+            <button type="button" id="mCancel" class="px-3 py-2 rounded bg-jungle-surface-high text-jungle-on-surface text-xs">Cancel</button>
+          </div>
+
+          <div id="txList" class="flex flex-col gap-2.5 max-h-[36rem] overflow-y-auto pr-1">
+            <p class="text-xs text-jungle-on-surface-variant py-6 text-center">Loading transactions…</p>
+          </div>
+          <p id="txEmpty" class="hidden text-xs text-jungle-on-surface-variant py-4 text-center">No transactions match these filters.</p>
+        </section>
+
+        <!-- Right 4 Columns: Live Category Rollover + AI Spending Suggestions -->
+        <div class="lg:col-span-4 lg:min-h-0 lg:overflow-y-auto flex flex-col gap-4">
+          <aside class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-6 flex flex-col gap-4">
+            <h2 class="text-base font-semibold text-jungle-on-surface">Live Category Rollover</h2>
+            <p class="text-xs text-jungle-on-surface-variant">Overspending automatically cuts from Other before reducing your savings target.</p>
+
+            <div id="rolloverList" class="flex flex-col gap-3 max-h-96 overflow-y-auto pr-1">
+              <p class="text-xs text-jungle-on-surface-variant py-4 text-center">Category spend appears here.</p>
+            </div>
+          </aside>
+
+          <aside class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-6 flex flex-col gap-4 lg:flex-1 lg:min-h-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-semibold text-jungle-on-surface">AI Spending Suggestions</h2>
+              <button type="button" id="suggRefresh" class="text-[11px] px-2.5 py-1 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface hover:border-jungle-primary shrink-0">Refresh</button>
+            </div>
+            <p class="text-xs text-jungle-on-surface-variant">Computed from live category totals &amp; transaction counts — no personal data sent anywhere.</p>
+            <div class="flex flex-wrap gap-1.5" id="suggFilters">
+              <button type="button" data-sf="all" class="sugg-pill text-[11px] px-2.5 py-1 rounded-full font-medium bg-jungle-primary text-jungle-on-primary">All</button>
+              <button type="button" data-sf="safe" class="sugg-pill text-[11px] px-2.5 py-1 rounded-full font-medium bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface hover:border-jungle-primary">Spend</button>
+              <button type="button" data-sf="cut" class="sugg-pill text-[11px] px-2.5 py-1 rounded-full font-medium bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface hover:border-jungle-primary">Avoid</button>
+              <button type="button" data-sf="stop" class="sugg-pill text-[11px] px-2.5 py-1 rounded-full font-medium bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface hover:border-jungle-primary">Must Not</button>
+            </div>
+            <div id="suggList" class="flex flex-col gap-2.5 overflow-y-auto pr-1 lg:flex-1 lg:min-h-0">
+              <p class="text-xs text-jungle-on-surface-variant py-4 text-center">Loading suggestions…</p>
+            </div>
+          </aside>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/transactions.js"></script>
+
+
+  <script src="assets/js/chat.js"></script>
+  <script src="assets/js/dotmatrix.js"></script>
+</body></html>

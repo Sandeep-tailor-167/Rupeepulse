@@ -1,0 +1,15 @@
+from app.database.models import (  # noqa: F401
+    Category,
+    FinancialAccount,
+    GmailAccount,
+    IncomeSource,
+    PaymentApp,
+    PlannedExpense,
+    RecurringPayment,
+    SavingsGoal,
+    MonthlyBudget,
+    ScannedEmail,
+    SyncJob,
+    Transaction,
+    User,
+)

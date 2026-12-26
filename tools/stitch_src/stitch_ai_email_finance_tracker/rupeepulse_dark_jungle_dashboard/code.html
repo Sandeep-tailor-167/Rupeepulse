@@ -1,0 +1,514 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RupeePulse — Espresso &amp; Linen Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'jungle-bg': '#EFECE6',
+            'jungle-surface-lowest': '#F4F1EB',
+            'jungle-surface-low': '#FAF9F7',
+            'jungle-surface': '#FAF9F7',
+            'jungle-surface-high': '#E7E1D8',
+            'jungle-surface-highest': '#DCD4C8',
+            'jungle-on-surface': '#2B140E',
+            'jungle-on-surface-variant': '#4A2218',
+            'jungle-outline': '#5C5F4D',
+            'jungle-outline-variant': '#C9C0B5',
+            'jungle-primary': '#4A2218',
+            'jungle-on-primary': '#FAF9F7',
+            'jungle-primary-container': '#2B140E',
+            'jungle-on-primary-container': '#FAF9F7',
+            'jungle-secondary': '#8F5720',
+            'jungle-on-secondary': '#FAF9F7',
+            'jungle-secondary-container': '#C88A4B',
+            'jungle-tertiary': '#565A48',
+            'jungle-error': '#991B1B',
+            'jungle-error-container': '#FEE2E2',
+            'jungle-on-error-container': '#7F1D1D',
+          },
+          fontFamily: {
+            'display': ['"Playfair Display"', 'serif'],
+            'body': ['"DM Sans"', 'sans-serif'],
+            'mono': ['"DM Mono"', 'monospace'],
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '10px',
+            'md': '14px',
+            'lg': '18px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .jungle-dots {
+      background-image: radial-gradient(rgba(74, 34, 24, 0.16) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-jungle-bg jungle-dots text-jungle-on-surface font-body antialiased relative">
+  <canvas id="dotMatrixBg" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true" width="1280" height="1024"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar (Primary Dark Surface #2B140E) -->
+    <aside class="w-full lg:w-64 shrink-0 bg-[#2B140E] border-b lg:border-b-0 lg:border-r border-[#4A2218] p-5 flex flex-col justify-between gap-6 text-[#FAF9F7]">
+      <div class="flex flex-col gap-6">
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between">
+          <a href="#dashboard" class="flex items-center gap-2.5 group">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-[#4A2218] text-[#C88A4B] transition-transform duration-150 group-hover:-translate-y-0.5">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">eco</span>
+            </span>
+            <span class="font-display text-xl text-[#FAF9F7]">RupeePulse</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#4A2218] text-[#C88A4B] text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C88A4B]"></span>
+            Live
+          </span>
+        </div>
+
+        <!-- General Navigation -->
+        <nav aria-label="General" class="flex flex-col gap-1">
+          <p class="px-3 text-xs font-semibold uppercase tracking-wider text-[#C9C0B5] mb-1">General</p>
+          <a href="#dashboard" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-[#4A2218] text-[#C88A4B] font-medium text-sm border border-[#6E735E] transition-colors duration-150">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="../jungle-schedule/JungleSchedule.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">event_repeat</span>
+            <span>Savings Schedule</span>
+          </a>
+          <a href="../jungle-transactions/JungleTransactions.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">receipt_long</span>
+            <span>Transactions &amp; Rollover</span>
+          </a>
+          <a href="../jungle-profile/JungleProfile.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">manage_accounts</span>
+            <span>Profile, Wallets &amp; Bills</span>
+          </a>
+        </nav>
+
+        <!-- AI & Insights Navigation -->
+        <nav aria-label="Insights" class="flex flex-col gap-1">
+          <p class="px-3 text-xs font-semibold uppercase tracking-wider text-[#C9C0B5] mb-1">AI &amp; Insights</p>
+          <a href="#advisor" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg text-[#C88A4B]" aria-hidden="true">auto_awesome</span>
+            <span>Advisory Chat</span>
+          </a>
+          
+          <a href="../jungle-transactions/JungleTransactions.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">swap_horiz</span>
+            <span>Category Rollover</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Account & Mail Sync Info -->
+      <div class="pt-4 border-t border-[#4A2218] flex flex-col gap-1">
+        <a href="../jungle-profile/JungleProfile.html" class="flex items-center justify-between px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">mail</span>
+            <span>Synced Emails</span>
+          </span>
+          <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-[#4A2218] text-[#C88A4B]">2</span>
+        </a>
+        <a href="../jungle-login/JungleLogin.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+          <span>Sign out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="bg-jungle-surface-low border-b border-jungle-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl text-jungle-on-surface">Spending Dashboard &amp; Advisor</h1>
+          <p class="text-xs text-jungle-on-surface-variant">Mail-synced &amp; encrypted · Excludes ₹4,500 non-income transfers</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" id="syncMailBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-jungle-surface-high text-jungle-on-surface border border-jungle-outline-variant text-sm font-medium transition-transform transition-colors duration-150 hover:-translate-y-0.5 hover:border-jungle-primary">
+            <span class="material-symbols-outlined text-base text-jungle-primary" aria-hidden="true">sync</span>
+            <span>Sync mail</span>
+          </button>
+
+          <div class="flex items-center gap-2.5 pl-3 border-l border-jungle-outline-variant">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-jungle-primary text-jungle-on-primary font-semibold text-sm">AM</span>
+            <div class="hidden sm:block">
+              <p class="text-sm font-semibold text-jungle-on-surface leading-tight">Aarav Mehta</p>
+              <p class="font-mono text-xs text-jungle-on-surface-variant tabular-nums">₹30,000/mo income</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main 2-Column Grid -->
+      <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Center/Left 7 Columns: Advisor Investigation & Spending Breakdown (No Robot) -->
+        <section class="lg:col-span-7 bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-6 flex flex-col gap-5">
+
+          <!-- Greeting Banner -->
+          <div class="p-4 rounded bg-jungle-surface-high border border-jungle-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-semibold text-jungle-on-surface">Hey Aarav, your December cashflow is ready.</h2>
+              <p class="text-sm text-jungle-on-surface-variant">Ask why spending changed, or simulate a What-If before you buy.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-jungle-surface-lowest border border-jungle-outline-variant text-xs font-medium text-jungle-primary">
+              <span class="w-2 h-2 rounded-full bg-jungle-primary"></span>
+              Advisor Active
+            </span>
+          </div>
+
+          <!-- Quick Action & What-If Chips -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-prompt="Why did I spend ₹3,000 more this month?" class="advisor-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-jungle-surface border border-jungle-outline-variant text-xs font-medium text-jungle-on-surface transition-transform transition-colors duration-150 hover:-translate-y-0.5 hover:border-jungle-primary hover:text-jungle-primary">
+              <span class="material-symbols-outlined text-sm text-jungle-primary" aria-hidden="true">trending_up</span>
+              Why +₹3,000 this month?
+            </button>
+            <button type="button" data-prompt="What if I reduce food expenses by 20%?" class="advisor-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-jungle-surface border border-jungle-outline-variant text-xs font-medium text-jungle-on-surface transition-transform transition-colors duration-150 hover:-translate-y-0.5 hover:border-jungle-primary hover:text-jungle-primary">
+              <span class="material-symbols-outlined text-sm text-jungle-secondary" aria-hidden="true">restaurant</span>
+              Cut food 20%?
+            </button>
+            <button type="button" data-prompt="What if I save ₹100 every day?" class="advisor-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-jungle-surface border border-jungle-outline-variant text-xs font-medium text-jungle-on-surface transition-transform transition-colors duration-150 hover:-translate-y-0.5 hover:border-jungle-primary hover:text-jungle-primary">
+              <span class="material-symbols-outlined text-sm text-jungle-primary" aria-hidden="true">savings</span>
+              Save ₹100/day
+            </button>
+            <button type="button" data-prompt="Can I afford a ₹5,000 purchase while maintaining my savings target?" class="advisor-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-jungle-surface border border-jungle-outline-variant text-xs font-medium text-jungle-on-surface transition-transform transition-colors duration-150 hover:-translate-y-0.5 hover:border-jungle-primary hover:text-jungle-primary">
+              <span class="material-symbols-outlined text-sm text-jungle-tertiary" aria-hidden="true">shopping_bag</span>
+              Afford ₹5,000 purchase?
+            </button>
+          </div>
+
+          <!-- Evidence-Backed Investigation Response -->
+          <div id="advisorResponseBox" class="p-4 rounded bg-jungle-surface-lowest border border-jungle-outline-variant flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-jungle-primary">Spending investigation</span>
+              <span class="font-mono text-sm font-semibold text-jungle-secondary tabular-nums">+₹3,000 vs November</span>
+            </div>
+            <p id="advisorHeadline" class="text-sm text-jungle-on-surface leading-relaxed">
+              Food delivery contributed the largest share of your ₹3,000 increase this month, led by late-night Swiggy &amp; Zomato orders rather than recurring bills.
+            </p>
+            <div id="advisorBreakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <div class="p-2.5 rounded-sm bg-jungle-surface-low border border-jungle-outline-variant">
+                <p class="text-xs text-jungle-on-surface-variant">Food delivery</p>
+                <p class="font-mono text-sm font-semibold text-jungle-secondary tabular-nums">+₹1,400</p>
+              </div>
+              <div class="p-2.5 rounded-sm bg-jungle-surface-low border border-jungle-outline-variant">
+                <p class="text-xs text-jungle-on-surface-variant">Shopping</p>
+                <p class="font-mono text-sm font-semibold text-jungle-on-surface tabular-nums">+₹900</p>
+              </div>
+              <div class="p-2.5 rounded-sm bg-jungle-surface-low border border-jungle-outline-variant">
+                <p class="text-xs text-jungle-on-surface-variant">Transport</p>
+                <p class="font-mono text-sm font-semibold text-jungle-on-surface tabular-nums">+₹500</p>
+              </div>
+              <div class="p-2.5 rounded-sm bg-jungle-surface-low border border-jungle-outline-variant">
+                <p class="text-xs text-jungle-on-surface-variant">Other</p>
+                <p class="font-mono text-sm font-semibold text-jungle-on-surface tabular-nums">+₹200</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spending Breakdown Donut Chart Card -->
+          <div class="p-5 rounded bg-jungle-surface-lowest border border-jungle-outline-variant">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-jungle-on-surface">December spending breakdown</h3>
+              <span class="font-mono text-xs text-jungle-on-surface-variant tabular-nums">Total: ₹18,450</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+              <!-- SVG Donut Chart -->
+              <div class="sm:col-span-5 flex items-center justify-center">
+                <div class="relative w-44 h-44 flex items-center justify-center">
+                  <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90" aria-label="Spending breakdown chart">
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#E7E1D8" stroke-width="4.5"></circle>
+                    <!-- Bills & Rent: 44% -->
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#2B140E" stroke-width="4.5" stroke-dasharray="38.7 88" stroke-dashoffset="0"></circle>
+                    <!-- Food: 29% -->
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#C88A4B" stroke-width="4.5" stroke-dasharray="25.5 88" stroke-dashoffset="-38.7"></circle>
+                    <!-- Shopping: 16% -->
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#6E735E" stroke-width="4.5" stroke-dasharray="14.1 88" stroke-dashoffset="-64.2"></circle>
+                    <!-- Travel & Other: 11% -->
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#4A2218" stroke-width="4.5" stroke-dasharray="9.7 88" stroke-dashoffset="-78.3"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="font-mono text-lg font-bold text-jungle-on-surface tabular-nums">₹18,450</span>
+                    <span class="text-xs text-jungle-on-surface-variant">Spent Dec</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Legend & Category Totals -->
+              <div class="sm:col-span-7 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between text-sm">
+                  <span class="flex items-center gap-2 text-jungle-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-jungle-primary-container"></span>Bills &amp; Subscriptions</span>
+                  <span class="font-mono tabular-nums text-jungle-on-surface">₹8,200</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                  <span class="flex items-center gap-2 text-jungle-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-jungle-secondary-container"></span>Food &amp; Delivery</span>
+                  <span class="font-mono tabular-nums text-jungle-on-surface">₹5,400</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                  <span class="flex items-center gap-2 text-jungle-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-jungle-tertiary"></span>Shopping (+₹400 from Other)</span>
+                  <span class="font-mono tabular-nums text-jungle-on-surface">₹2,900</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                  <span class="flex items-center gap-2 text-jungle-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-jungle-primary"></span>Travel &amp; Other</span>
+                  <span class="font-mono tabular-nums text-jungle-on-surface">₹1,950</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advisor Input Bar -->
+          <form id="advisorForm" class="flex items-center gap-2 bg-jungle-surface-lowest border border-jungle-outline-variant rounded-full p-1.5 pl-4 focus-within:border-jungle-primary transition-colors duration-150">
+            <input id="advisorInput" type="text" placeholder="Ask anything" class="flex-1 bg-transparent border-0 text-sm text-jungle-on-surface placeholder-jungle-outline focus:ring-0">
+            <button type="submit" aria-label="Send question" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-jungle-primary text-jungle-on-primary transition-transform duration-150 hover:scale-105">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Right 5 Columns: Savings Score, Quick Overview, Wallets & Today's Transactions -->
+        <aside class="lg:col-span-5 flex flex-col gap-5">
+
+          <!-- Savings Schedule Pace Card -->
+          <article class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-5 transition-transform duration-150 hover:-translate-y-0.5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-semibold text-jungle-on-surface">Savings Schedule Pace</h2>
+              <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-jungle-surface-high text-jungle-primary tabular-nums">+₹450 ahead</span>
+            </div>
+            <div class="flex items-center gap-5">
+              <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90" aria-hidden="true">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="#E7E1D8" stroke-width="3.5"></circle>
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="#C88A4B" stroke-width="3.5" stroke-dasharray="84 94" stroke-linecap="round"></circle>
+                </svg>
+                <span class="font-mono text-sm font-bold text-jungle-primary tabular-nums">107%</span>
+              </div>
+              <div class="flex-1 flex flex-col gap-2">
+                <p class="text-xs text-jungle-on-surface-variant">Projected <span class="font-mono text-jungle-on-surface">₹6,450</span> vs <span id="targetLabel" class="font-mono text-jungle-primary">₹6,000</span> goal.</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-target="0" class="goal-btn px-2 py-1 rounded-sm border border-jungle-outline-variant bg-jungle-surface-lowest font-mono text-xs text-jungle-on-surface hover:border-jungle-primary">₹0</button>
+                  <button type="button" data-target="3000" class="goal-btn px-2 py-1 rounded-sm border border-jungle-outline-variant bg-jungle-surface-lowest font-mono text-xs text-jungle-on-surface hover:border-jungle-primary">₹3,000</button>
+                  <button type="button" data-target="6000" class="goal-btn px-2 py-1 rounded-sm border border-jungle-primary bg-jungle-primary text-jungle-on-primary font-mono text-xs">₹6,000</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Quick Overview (Bank-Linked vs Standalone Wallets) -->
+          <article class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-5 transition-transform duration-150 hover:-translate-y-0.5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-semibold text-jungle-on-surface">Quick Overview &amp; Wallets</h2>
+              <span class="text-xs text-jungle-on-surface-variant">Dec 2026</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-jungle-surface-high overflow-hidden flex mb-4">
+              <div class="h-full bg-jungle-primary" style="width: 62%"></div>
+              <div class="h-full bg-jungle-secondary" style="width: 12%"></div>
+              <div class="h-full bg-jungle-tertiary" style="width: 26%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <p class="text-xs text-jungle-on-surface-variant">Bank Pool</p>
+                <p class="font-mono text-sm font-semibold text-jungle-on-surface tabular-nums">₹18,250</p>
+                <p class="text-xs text-jungle-primary">GPay &amp; Paytm</p>
+              </div>
+              <div>
+                <p class="text-xs text-jungle-on-surface-variant">Fampay</p>
+                <p class="font-mono text-sm font-semibold text-jungle-on-surface tabular-nums">₹1,840</p>
+                <p class="text-xs text-jungle-secondary">Standalone</p>
+              </div>
+              <div>
+                <p class="text-xs text-jungle-on-surface-variant">Safe Today</p>
+                <p id="safeTodayLabel" class="font-mono text-sm font-semibold text-jungle-primary tabular-nums">₹385</p>
+                <p class="text-xs text-jungle-on-surface-variant">11 days left</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Today's Transactions (1-Time Edit) & Skipped Day -->
+          <article class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-semibold text-jungle-on-surface">Today's Transactions</h2>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-jungle-surface-high text-jungle-secondary">1 edit left today</span>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <div class="tx-row flex items-center justify-between gap-2 p-2.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant transition-colors duration-150 hover:border-jungle-primary">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-jungle-on-surface">Swiggy Instamart</p>
+                  <p class="text-xs text-jungle-on-surface-variant">GPay · Bank-linked</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <select aria-label="Category for Swiggy Instamart" class="tx-select rounded-sm bg-jungle-surface-high border border-jungle-outline-variant text-xs text-jungle-on-surface py-1 pl-2 pr-6">
+                    <option value="Food" selected="">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="font-mono text-sm text-jungle-error tabular-nums">-₹420</span>
+                </div>
+              </div>
+
+              <div class="tx-row flex items-center justify-between gap-2 p-2.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant transition-colors duration-150 hover:border-jungle-primary">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-jungle-on-surface">Metro Rail Card</p>
+                  <p class="text-xs text-jungle-on-surface-variant">Paytm · Bank-linked</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <select aria-label="Category for Metro Rail Card" class="tx-select rounded-sm bg-jungle-surface-high border border-jungle-outline-variant text-xs text-jungle-on-surface py-1 pl-2 pr-6">
+                    <option value="Food" selected="">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="font-mono text-sm text-jungle-error tabular-nums">-₹180</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-sm bg-jungle-surface-high border border-dashed border-jungle-outline-variant">
+                <div>
+                  <p class="text-sm font-medium text-jungle-primary">Skipped spend day · Dec 19</p>
+                  <p class="text-xs text-jungle-on-surface-variant">₹0 spent · Rolled into savings</p>
+                </div>
+                <span class="font-mono text-sm text-jungle-primary tabular-nums">+₹385</span>
+              </div>
+            </div>
+          </article>
+
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // One-time category edit lock on today's transactions
+      document.querySelectorAll('.tx-select').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          sel.disabled = true;
+          sel.classList.add('opacity-60', 'cursor-not-allowed');
+        });
+      });
+
+      // Savings goal quick presets
+      var targetLabel = document.getElementById('targetLabel');
+      var safeTodayLabel = document.getElementById('safeTodayLabel');
+      document.querySelectorAll('.goal-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = parseInt(btn.getAttribute('data-target'), 10) || 0;
+          document.querySelectorAll('.goal-btn').forEach(function (b) {
+            b.classList.remove('border-jungle-primary', 'bg-jungle-primary', 'text-jungle-on-primary');
+            b.classList.add('border-jungle-outline-variant', 'bg-jungle-surface-lowest', 'text-jungle-on-surface');
+          });
+          btn.classList.remove('border-jungle-outline-variant', 'bg-jungle-surface-lowest', 'text-jungle-on-surface');
+          btn.classList.add('border-jungle-primary', 'bg-jungle-primary', 'text-jungle-on-primary');
+          if (targetLabel) targetLabel.textContent = '₹' + target.toLocaleString('en-IN');
+          if (safeTodayLabel) safeTodayLabel.textContent = '₹' + Math.max(0, Math.round((11550 - target) / 11)).toLocaleString('en-IN');
+        });
+      });
+
+      // Interactive Advisor & What-If Simulator
+      var advisorHeadline = document.getElementById('advisorHeadline');
+      function answerQuery(q) {
+        if (!advisorHeadline) return;
+        var lower = q.toLowerCase();
+        if (lower.indexOf('20%') !== -1 || lower.indexOf('food') !== -1) {
+          advisorHeadline.textContent = 'What-If Result: Cutting food delivery by 20% saves ₹1,080/month, lifting your projected December savings to ₹7,530.';
+        } else if (lower.indexOf('100') !== -1) {
+          advisorHeadline.textContent = 'What-If Result: Saving ₹100 every day adds ₹3,000/month — raising your daily safe-to-spend buffer by ₹272.';
+        } else if (lower.indexOf('5,000') !== -1 || lower.indexOf('5000') !== -1 || lower.indexOf('afford') !== -1) {
+          advisorHeadline.textContent = 'What-If Result: A ₹5,000 purchase right now would reduce your ₹6,000 savings goal to ₹1,450 unless split across 2 months.';
+        } else {
+          advisorHeadline.textContent = 'Food delivery contributed the largest share of your ₹3,000 increase this month, led by late-night Swiggy & Zomato orders rather than recurring bills.';
+        }
+      }
+
+      document.querySelectorAll('.advisor-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          answerQuery(chip.getAttribute('data-prompt') || '');
+        });
+      });
+
+      var form = document.getElementById('advisorForm');
+      var input = document.getElementById('advisorInput');
+      if (form && input) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (input.value.trim()) {
+            answerQuery(input.value.trim());
+            input.value = '';
+          }
+        });
+      }
+
+      // Interactive dot-matrix hover canvas
+      var canvas = document.getElementById('dotMatrixBg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var mouse = { x: -9999, y: -9999 };
+        var spacing = 24;
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', function (e) {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseleave', function () {
+          mouse.x = -9999;
+          mouse.y = -9999;
+        });
+        resize();
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var x = 12; x < canvas.width; x += spacing) {
+            for (var y = 12; y < canvas.height; y += spacing) {
+              var dx = x - mouse.x;
+              var dy = y - mouse.y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 140) {
+                var intensity = 1 - dist / 140;
+                ctx.beginPath();
+                ctx.arc(x, y, 1.4 + intensity * 2.2, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(200, 138, 75, ' + (0.24 + intensity * 0.62) + ')';
+                ctx.fill();
+              }
+            }
+          }
+          requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

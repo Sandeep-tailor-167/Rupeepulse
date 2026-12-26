@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(ls)",
+      "Exec(python)",
+      "Exec(git)",
+      "Exec(mkdir)",
+      "Exec(where ollama)",
+      "Exec(pip list)",
+      "Exec(pip install)",
+      "Exec(touch)",
+      "Exec(cp)",
+      "Exec(curl)",
+      "Exec(wc)",
+      "Exec(grep)",
+      "Exec(cd)",
+      "Exec(sed)",
+      "Exec(cat)",
+      "Exec(rm)",
+      "Exec(env)",
+      "Exec(netstat)",
+      "Exec(kill)",
+      "Exec(node)"
+    ]
+  }
+}

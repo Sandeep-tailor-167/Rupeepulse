@@ -1,0 +1,21 @@
+/* RupeePulse shared styles */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+[hidden] { display: none !important; }
+.jungle-dots {
+  background-image: radial-gradient(rgba(74, 34, 24, 0.16) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+.espresso-dots {
+  background-image: radial-gradient(rgba(200, 138, 75, 0.10) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+}

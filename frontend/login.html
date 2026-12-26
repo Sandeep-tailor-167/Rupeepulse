@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RupeePulse — Split Login &amp; Email Sync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="bg-jungle-bg jungle-dots text-jungle-on-surface font-body antialiased relative">
+  <canvas id="dotMatrixBg" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true" width="1280" height="1024"></canvas>
+
+  <main class="relative z-10 min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left 7 Columns: Full-Bleed Primary Dark Surface Editorial Panel -->
+    <aside class="hidden lg:flex lg:col-span-7 bg-[#1B0D07] espresso-dots text-jungle-surface-low flex-col justify-between pl-14 pr-16 py-14 border-r border-jungle-primary">
+      
+
+      <div class="max-w-lg my-auto">
+        <h2 class="font-display text-4xl text-jungle-surface-low leading-snug">
+          Every receipt, skipped day, and bill—organized automatically.
+        </h2>
+        <p class="text-sm text-jungle-outline-variant mt-4 leading-relaxed">
+          RupeePulse reads your payment confirmation emails, tracks every payment and protects your monthly savings target before overspending hits.
+        </p>
+
+        <!-- Clean Typographic Divider List (Not boxed cards) -->
+        
+      </div>
+
+      <div class="pt-6 border-t border-jungle-primary flex items-center justify-between text-xs text-jungle-outline-variant">
+        <span>Multi-email support in Profile</span>
+        <a href="dashboard.html" class="text-jungle-secondary-container hover:underline underline-offset-4">Open dashboard</a>
+      </div>
+    </aside>
+
+    <!-- Right 5 Columns: Borderless Open Form on Warm Linen Canvas (shadcn login-02 split approach) -->
+    <section class="lg:col-span-5 flex flex-col justify-between px-8 py-10 md:px-14 lg:px-16 lg:py-12">
+      <!-- Top-Right Brand Header -->
+      <header class="flex items-center justify-between">
+        <a href="dashboard.html" class="inline-flex items-center gap-2.5 group">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-jungle-primary-container text-jungle-secondary-container transition-transform duration-150 group-hover:-translate-y-0.5">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">eco</span>
+          </span>
+          <span class="font-display text-xl text-jungle-on-surface">RupeePulse</span>
+        </a>
+        <span class="font-mono text-xs text-jungle-tertiary tracking-wide">RupeePulse</span>
+      </header>
+
+      <!-- Open Form Container with Asymmetric Margins (No Boxed Card) -->
+      <div class="w-full max-w-sm mx-auto lg:mx-0 lg:ml-6 my-12">
+        <div class="mb-8">
+          
+          <h1 class="font-display text-3xl text-jungle-on-surface leading-tight">Sign in to your cashflow</h1>
+          <p class="text-sm text-jungle-on-surface-variant mt-2">Use the email linked to your primary payment app. Add extra emails anytime in Profile.</p>
+        </div>
+
+        <div class="flex flex-col gap-5">
+          <!-- Email + password sign-in (Firebase Email/Password provider) -->
+          <div class="flex flex-col gap-1.5">
+            <label for="emailInput" class="text-xs font-semibold text-jungle-on-surface-variant">Email</label>
+            <input id="emailInput" type="email" autocomplete="email" class="w-full rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm text-jungle-on-surface px-3.5 py-2.5 focus:border-jungle-primary focus:ring-jungle-primary">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="passwordInput" class="text-xs font-semibold text-jungle-on-surface-variant">Password</label>
+            <input id="passwordInput" type="password" autocomplete="current-password" class="w-full rounded bg-jungle-surface-low border border-jungle-outline-variant text-sm text-jungle-on-surface px-3.5 py-2.5 focus:border-jungle-primary focus:ring-jungle-primary">
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="emailSignInBtn" class="flex-1 py-2.5 rounded bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-sm font-semibold hover:border-jungle-primary">Sign in</button>
+            <button type="button" id="emailSignUpBtn" class="flex-1 py-2.5 rounded bg-jungle-surface-lowest border border-jungle-outline-variant text-jungle-on-surface text-sm font-semibold hover:border-jungle-primary">Create account</button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="flex-1 border-t border-jungle-outline-variant"></span>
+            <span class="text-xs text-jungle-on-surface-variant">or</span>
+            <span class="flex-1 border-t border-jungle-outline-variant"></span>
+          </div>
+
+          <button type="button" id="googleSignInBtn" disabled class="w-full py-3 px-5 rounded bg-jungle-primary-container text-jungle-on-primary-container font-semibold text-sm text-center transition-transform transition-colors duration-150 hover:-translate-y-0.5 hover:bg-jungle-primary disabled:opacity-60 disabled:cursor-wait">
+            Continue with Google
+          </button>
+          <p id="loginStatus" class="text-xs text-jungle-on-surface-variant"></p>
+        </div>
+      </div>
+
+      <!-- Bottom Tagline -->
+      <footer class="pt-4 border-t border-jungle-outline-variant flex items-center justify-between gap-4">
+        <p class="text-xs text-jungle-on-surface-variant">Know where every rupee goes before it’s gone</p>
+        <span class="font-mono text-xs text-jungle-tertiary"><br></span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/firebase-config.js"></script>
+  <script src="assets/js/login.js"></script>
+
+
+<iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe><iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe><iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe>  <script src="assets/js/dotmatrix.js"></script>
+</body></html>

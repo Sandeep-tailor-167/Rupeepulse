@@ -1,0 +1,17 @@
+# Secrets / env
+backend/.env
+client_secret_*.json
+backend/client_secret_*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (if any)
+node_modules/
+
+# OS
+Thumbs.db
+.DS_Store

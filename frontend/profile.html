@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RupeePulse — Profile &amp; Bills</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="bg-jungle-bg jungle-dots text-jungle-on-surface font-body antialiased relative">
+  <canvas id="dotMatrixBg" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true" width="1280" height="1028"></canvas>
+
+  <div class="relative z-10 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Primary Dark Surface #2B140E) -->
+    <aside class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen shrink-0 bg-[#2B140E] border-b lg:border-b-0 lg:border-r border-[#4A2218] p-5 flex flex-col gap-6 text-[#FAF9F7] overflow-y-auto">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="dashboard.html" class="flex items-center gap-2.5 group">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-[#4A2218] text-[#C88A4B] transition-transform duration-150 group-hover:-translate-y-0.5">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">eco</span>
+            </span>
+            <span class="font-display text-xl text-[#FAF9F7]">RupeePulse</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#4A2218] text-[#C88A4B] text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C88A4B]"></span>
+            Live
+          </span>
+        </div>
+
+        <nav aria-label="Main" class="flex flex-col gap-1">
+          <p class="px-3 text-xs font-semibold uppercase tracking-wider text-[#C9C0B5] mb-1">Menu</p>
+          <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="savings.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">event_repeat</span>
+            <span>Savings Schedule</span>
+          </a>
+          <a href="transactions.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">receipt_long</span>
+            <span>Transactions &amp; Rollover</span>
+          </a>
+          <a href="profile.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-[#4A2218] text-[#C88A4B] font-medium text-sm border border-[#6E735E]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">manage_accounts</span>
+            <span>Profile &amp; Bills</span>
+          </a>
+        </nav>
+        <!-- AI & Insights Navigation -->
+        <nav aria-label="Insights" class="flex flex-col gap-1">
+          <p class="px-3 text-xs font-semibold uppercase tracking-wider text-[#C9C0B5] mb-1">AI &amp; Insights</p>
+          <a href="#" data-chat class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg text-[#C88A4B]" aria-hidden="true">smart_toy</span>
+            <span>Advisory Chatbot</span>
+          </a>
+          <a href="transactions.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">upload_file</span>
+            <span>Transactions &amp; CSV</span>
+          </a>
+          <a href="transactions.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">swap_horiz</span>
+            <span>Category Rollover</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="mt-auto pt-4 border-t border-[#4A2218] flex flex-col gap-1">
+        <a href="profile.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">mail</span>
+            <span>Synced Emails</span>
+          </span>
+          <span id="synced-emails-count" class="font-mono text-xs px-2 py-0.5 rounded-full bg-[#4A2218] text-[#C88A4B]">–</span>
+        </a>
+        <a href="login.html" data-logout class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+            <span>Sign out</span>
+          </span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 lg:min-h-0">
+      <header class="bg-jungle-surface-low border-b border-jungle-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl text-jungle-on-surface">Profile &amp; Recurring Bills</h1>
+          <p class="text-xs text-jungle-on-surface-variant">Manage synced emails, verified monthly income, and subscriptions</p>
+        </div>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-primary">Encrypted MySQL Sync</span>
+      </header>
+
+      <main class="flex-1 min-h-0 p-4 lg:p-6 flex flex-col gap-4 lg:gap-6 lg:overflow-y-auto">
+        <!-- Balance & Income Verification Suggestion Banner -->
+        <div class="p-4 rounded-md bg-jungle-surface-high border border-jungle-secondary flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-xl text-jungle-secondary" aria-hidden="true">info</span>
+            <p class="text-sm text-jungle-on-surface">Is your detected monthly income (<span class="font-mono text-jungle-primary">₹30,000</span>) or total balance (<span class="font-mono text-jungle-primary">₹20,090</span>) off? Set the actual value below.</p>
+          </div>
+          <a href="#income-card" class="px-3 py-1.5 rounded bg-jungle-secondary text-jungle-on-secondary text-xs font-semibold">Verify now</a>
+        </div>
+
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start lg:items-stretch">
+
+          <!-- Left 6 Columns: Income + Synced Emails -->
+          <div class="lg:col-span-6 flex flex-col gap-4 lg:min-h-0 lg:overflow-y-auto">
+
+            <!-- Monthly Income Card -->
+            <section id="income-card" class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-5 flex flex-col gap-4 transition-transform duration-150 hover:-translate-y-0.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-semibold text-jungle-on-surface">Monthly Income</h2>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-jungle-surface-high text-jungle-primary">Auto-calculated</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="incomeInput" type="number" value="30000" class="w-40 rounded bg-jungle-surface-lowest border border-jungle-outline-variant font-mono text-lg text-jungle-primary px-3 py-2">
+                <button type="button" id="saveIncomeBtn" class="px-4 py-2 rounded bg-jungle-primary text-jungle-on-primary text-xs font-semibold hover:bg-jungle-primary-container">Update income</button>
+              </div>
+              <p class="text-xs text-jungle-on-surface-variant">
+                Excludes ₹4,500 received from dad, friends, or loans so your savings schedule reflects true monthly earnings.
+              </p>
+              <div id="incomeList" class="flex flex-col gap-2"></div>
+            </section>
+
+            <!-- Multiple Synced Emails Card -->
+            <section class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-5 flex flex-col gap-4 transition-transform duration-150 hover:-translate-y-0.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-base font-semibold text-jungle-on-surface">Synced Emails</h2>
+                  <p class="text-xs text-jungle-on-surface-variant">Track payments across multiple emails without another login</p>
+                </div>
+              </div>
+              <div id="gmailAccounts" class="flex flex-col gap-2">
+                <p class="text-xs text-jungle-on-surface-variant py-3 text-center">No Gmail account connected yet.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="connectGmailBtn" class="px-4 py-2 rounded bg-jungle-primary text-jungle-on-primary text-xs font-semibold hover:bg-jungle-primary-container">Connect Gmail (beta)</button>
+                <button type="button" id="rescanBtn" class="px-4 py-2 rounded bg-jungle-surface-high border border-jungle-outline-variant text-xs font-semibold text-jungle-primary hover:border-jungle-primary">Deep scan</button>
+              </div>
+              <p class="text-xs text-jungle-on-surface-variant leading-relaxed">
+                <span class="font-semibold text-jungle-secondary">Note:</span> the Google OAuth app is still in testing mode — if Google refuses the connection, add your email under OAuth consent screen → Test users in Google Cloud. Everyone can still add payments manually or import CSV/Excel; nothing is disabled.
+              </p>
+              <div id="scanStats" class="text-xs font-mono text-jungle-on-surface-variant"></div>
+              <div class="pt-3 border-t border-jungle-outline-variant">
+                <p class="text-xs font-semibold text-jungle-on-surface-variant mb-2">Recently scanned emails</p>
+                <div id="emailList" class="flex flex-col gap-1.5 max-h-64 overflow-y-auto"></div>
+              </div>
+              <div class="pt-3 border-t border-jungle-outline-variant">
+                <p class="text-xs font-semibold text-jungle-on-surface-variant mb-2">Manual entry &amp; file import (always available)</p>
+                <a href="transactions.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-jungle-surface-high border border-jungle-outline-variant text-xs font-semibold text-jungle-primary hover:border-jungle-primary">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">upload_file</span>
+                  Go to Transactions — Add / Import CSV or Excel
+                </a>
+              </div>
+            </section>
+
+
+          </div>
+
+          <!-- Right 6 Columns: Editable Monthly & Yearly Bills & Subscriptions -->
+          <div class="lg:col-span-6 flex flex-col gap-4 lg:min-h-0 lg:overflow-y-auto">
+            <section class="bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-5 flex flex-col gap-4 transition-transform duration-150 hover:-translate-y-0.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-base font-semibold text-jungle-on-surface">Bills &amp; Subscriptions</h2>
+                  <p class="text-xs text-jungle-on-surface-variant">Auto-detected from email history · Remove canceled plans or add one-time treats</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 mb-1"><button type="button" id="detectBillsBtn" class="px-3 py-1.5 rounded bg-jungle-surface-high border border-jungle-outline-variant text-xs font-semibold text-jungle-primary hover:border-jungle-primary">Detect recurring bills</button></div>
+              <div id="billsList" class="flex flex-col gap-2.5 max-h-96 overflow-y-auto pr-1">
+                <p class="text-xs text-jungle-on-surface-variant py-4 text-center">No bills detected yet — they appear here once Gmail scanning finds recurring payments, or when you mark a transaction as a bill.</p>
+              </div>
+              <p class="text-xs text-jungle-on-surface-variant">Tip: mark any transaction as a bill from the Transactions page and it will show up here.</p>
+            <div class="pt-3 border-t border-jungle-outline-variant flex flex-wrap gap-2 items-center">
+                <input id="billNameInput2" type="text" placeholder="Bill name" class="flex-1 min-w-32 rounded bg-jungle-surface-lowest border border-jungle-outline-variant text-sm text-jungle-on-surface px-3 py-2">
+                <input id="billAmtInput2" type="number" placeholder="₹" class="w-24 rounded bg-jungle-surface-lowest border border-jungle-outline-variant font-mono text-sm text-jungle-on-surface px-3 py-2">
+                <select id="billFreqInput2" class="rounded bg-jungle-surface-lowest border border-jungle-outline-variant text-sm text-jungle-on-surface px-2 py-2">
+                  <option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="yearly">Yearly</option>
+                </select>
+                <input id="billDueInput2" type="date" class="rounded bg-jungle-surface-lowest border border-jungle-outline-variant text-sm text-jungle-on-surface px-2 py-2" title="Next due date">
+                <button type="button" id="addBillManualBtn" class="px-4 py-2 rounded bg-jungle-primary text-jungle-on-primary text-xs font-semibold">+ Add bill</button>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/profile.js"></script>
+
+
+  <script src="assets/js/chat.js"></script>
+  <script src="assets/js/dotmatrix.js"></script>
+</body></html>

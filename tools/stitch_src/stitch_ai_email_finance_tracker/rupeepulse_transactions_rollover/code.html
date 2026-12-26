@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RupeePulse — Transactions &amp; Rollover</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'jungle-bg': '#EFECE6',
+            'jungle-surface-lowest': '#F4F1EB',
+            'jungle-surface-low': '#FAF9F7',
+            'jungle-surface': '#FAF9F7',
+            'jungle-surface-high': '#E7E1D8',
+            'jungle-surface-highest': '#DCD4C8',
+            'jungle-on-surface': '#2B140E',
+            'jungle-on-surface-variant': '#4A2218',
+            'jungle-outline': '#5C5F4D',
+            'jungle-outline-variant': '#C9C0B5',
+            'jungle-primary': '#4A2218',
+            'jungle-on-primary': '#FAF9F7',
+            'jungle-primary-container': '#2B140E',
+            'jungle-on-primary-container': '#FAF9F7',
+            'jungle-secondary': '#8F5720',
+            'jungle-on-secondary': '#FAF9F7',
+            'jungle-secondary-container': '#C88A4B',
+            'jungle-tertiary': '#565A48',
+            'jungle-error': '#991B1B',
+          },
+          fontFamily: {
+            'display': ['"Playfair Display"', 'serif'],
+            'body': ['"DM Sans"', 'sans-serif'],
+            'mono': ['"DM Mono"', 'monospace'],
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '10px',
+            'md': '14px',
+            'lg': '18px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .jungle-dots {
+      background-image: radial-gradient(rgba(74, 34, 24, 0.16) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-jungle-bg jungle-dots text-jungle-on-surface font-body antialiased relative">
+  <canvas id="dotMatrixBg" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Primary Dark Surface #2B140E) -->
+    <aside class="w-full lg:w-64 shrink-0 bg-[#2B140E] border-b lg:border-b-0 lg:border-r border-[#4A2218] p-5 flex flex-col justify-between gap-6 text-[#FAF9F7]">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="../jungle-dashboard/JungleDashboard.html" class="flex items-center gap-2.5 group">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-[#4A2218] text-[#C88A4B] transition-transform duration-150 group-hover:-translate-y-0.5">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">eco</span>
+            </span>
+            <span class="font-display text-xl text-[#FAF9F7]">RupeePulse</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#4A2218] text-[#C88A4B] text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C88A4B]"></span>
+            Live
+          </span>
+        </div>
+
+        <nav aria-label="General" class="flex flex-col gap-1">
+          <p class="px-3 text-xs font-semibold uppercase tracking-wider text-[#C9C0B5] mb-1">General</p>
+          <a href="../jungle-dashboard/JungleDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="../jungle-schedule/JungleSchedule.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">savings</span>
+            <span>Savings Schedule</span>
+          </a>
+          <a href="#transactions" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-[#4A2218] text-[#C88A4B] font-medium text-sm border border-[#6E735E]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">receipt_long</span>
+            <span>Transactions &amp; Rollover</span>
+          </a>
+          <a href="../jungle-profile/JungleProfile.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">manage_accounts</span>
+            <span>Profile, Wallets &amp; Bills</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-[#4A2218]">
+        <a href="../jungle-login/JungleLogin.html" class="flex items-center gap-3 px-3 py-2 rounded text-[#C9C0B5] text-sm transition-colors duration-150 hover:bg-[#4A2218] hover:text-[#FAF9F7]">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+          <span>Sign out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-jungle-surface-low border-b border-jungle-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl text-jungle-on-surface">Transactions, Cadence &amp; Category Rollover</h1>
+          <p class="text-xs text-jungle-on-surface-variant">Every small &amp; large receipt, skipped days, and live category rollover</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-primary text-jungle-on-primary text-xs font-semibold">Daily</button>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Monthly</button>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Yearly</button>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-jungle-surface-high border border-jungle-outline-variant text-jungle-on-surface text-xs font-medium hover:border-jungle-primary">Skipped days</button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left 8 Columns: Full Mail-Synced Ledger -->
+        <section class="lg:col-span-8 bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-jungle-on-surface">Today · Dec 20 (1 category edit per row)</h2>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-jungle-surface-high text-jungle-secondary">Permanent after 1 edit</span>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant transition-transform duration-150 hover:-translate-y-0.5 hover:border-jungle-primary">
+              <div>
+                <p class="text-sm font-medium text-jungle-on-surface">Swiggy Instamart</p>
+                <p class="text-xs text-jungle-on-surface-variant">11:42 AM · GPay (Bank-linked)</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <select aria-label="Category for Swiggy Instamart" class="tx-select rounded-sm bg-jungle-surface-high border border-jungle-outline-variant text-xs text-jungle-on-surface py-1 pl-2 pr-6">
+                  <option value="Food" selected>Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Regular">Regular</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="font-mono text-sm text-jungle-error tabular-nums">-₹420</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant transition-transform duration-150 hover:-translate-y-0.5 hover:border-jungle-primary">
+              <div>
+                <p class="text-sm font-medium text-jungle-on-surface">Metro Rail Card Recharge</p>
+                <p class="text-xs text-jungle-on-surface-variant">09:15 AM · Paytm (Bank-linked)</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <select aria-label="Category for Metro Rail Card" class="tx-select rounded-sm bg-jungle-surface-high border border-jungle-outline-variant text-xs text-jungle-on-surface py-1 pl-2 pr-6">
+                  <option value="Food" selected>Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Regular">Regular</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="font-mono text-sm text-jungle-error tabular-nums">-₹180</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant transition-transform duration-150 hover:-translate-y-0.5 hover:border-jungle-primary">
+              <div>
+                <p class="text-sm font-medium text-jungle-on-surface">Chai Point</p>
+                <p class="text-xs text-jungle-on-surface-variant">08:30 AM · Fampay (Standalone)</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <select aria-label="Category for Chai Point" class="tx-select rounded-sm bg-jungle-surface-high border border-jungle-outline-variant text-xs text-jungle-on-surface py-1 pl-2 pr-6">
+                  <option value="Food" selected>Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="font-mono text-sm text-jungle-error tabular-nums">-₹140</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="text-base font-semibold text-jungle-on-surface pt-3 border-t border-jungle-outline-variant">Earlier Days · Permanent &amp; Skipped</h2>
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between p-3.5 rounded-sm bg-jungle-surface-high border border-dashed border-jungle-outline-variant">
+              <div>
+                <p class="text-sm font-medium text-jungle-primary">Dec 19 · Skipped spend day</p>
+                <p class="text-xs text-jungle-on-surface-variant">₹0 spent · Daily allowance added to savings</p>
+              </div>
+              <span class="font-mono text-sm text-jungle-primary tabular-nums">+₹385 saved</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant">
+              <div>
+                <p class="text-sm font-medium text-jungle-on-surface">Dec 18 · JioFiber Monthly Plan</p>
+                <p class="text-xs text-jungle-on-surface-variant">GPay · Bills &amp; Subscriptions · Locked</p>
+              </div>
+              <span class="font-mono text-sm text-jungle-error tabular-nums">-₹999</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant">
+              <div>
+                <p class="text-sm font-medium text-jungle-on-surface">Dec 16 · Friend Transfer (Non-income)</p>
+                <p class="text-xs text-jungle-on-surface-variant">Excluded from ₹30,000 monthly salary</p>
+              </div>
+              <span class="font-mono text-sm text-jungle-tertiary tabular-nums">+₹4,500</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right 4 Columns: Live Category Rollover -->
+        <aside class="lg:col-span-4 bg-jungle-surface-low border border-jungle-outline-variant rounded-md p-6 flex flex-col gap-4">
+          <h2 class="text-base font-semibold text-jungle-on-surface">Live Category Rollover</h2>
+          <p class="text-xs text-jungle-on-surface-variant">Overspending automatically cuts from Other before reducing your savings target.</p>
+
+          <div class="flex flex-col gap-3">
+            <div class="p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant">
+              <div class="flex justify-between text-sm mb-1.5">
+                <span class="font-medium text-jungle-on-surface">Food</span>
+                <span class="font-mono text-jungle-primary tabular-nums">₹2,000 left</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-jungle-surface-high overflow-hidden mb-1">
+                <div class="h-full bg-jungle-primary" style="width: 33%"></div>
+              </div>
+              <p class="text-xs text-jungle-on-surface-variant tabular-nums">₹1,000 spent of ₹3,000</p>
+            </div>
+
+            <div class="p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant">
+              <div class="flex justify-between text-sm mb-1.5">
+                <span class="font-medium text-jungle-on-surface">Shopping</span>
+                <span class="font-mono text-xs text-jungle-secondary tabular-nums">+₹400 from Other</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-jungle-surface-high overflow-hidden mb-1">
+                <div class="h-full bg-jungle-secondary" style="width: 100%"></div>
+              </div>
+              <p class="text-xs text-jungle-on-surface-variant tabular-nums">₹2,900 spent (₹2,500 base + ₹400 Other)</p>
+            </div>
+
+            <div class="p-3.5 rounded-sm bg-jungle-surface-lowest border border-jungle-outline-variant">
+              <div class="flex justify-between text-sm mb-1.5">
+                <span class="font-medium text-jungle-on-surface">Other (Buffer)</span>
+                <span class="font-mono text-jungle-on-surface-variant tabular-nums">₹600 left</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-jungle-surface-high overflow-hidden mb-1">
+                <div class="h-full bg-jungle-tertiary" style="width: 70%"></div>
+              </div>
+              <p class="text-xs text-jungle-on-surface-variant tabular-nums">₹1,400 used (includes ₹400 Shopping shift)</p>
+            </div>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.tx-select').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          sel.disabled = true;
+          sel.classList.add('opacity-60', 'cursor-not-allowed');
+        });
+      });
+
+      var canvas = document.getElementById('dotMatrixBg');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var mouse = { x: -9999, y: -9999 };
+      var spacing = 24;
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', function (e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener('mouseleave', function () {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      });
+      resize();
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var x = 12; x < canvas.width; x += spacing) {
+          for (var y = 12; y < canvas.height; y += spacing) {
+            var dx = x - mouse.x;
+            var dy = y - mouse.y;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 140) {
+              var intensity = 1 - dist / 140;
+              ctx.beginPath();
+              ctx.arc(x, y, 1.4 + intensity * 2.2, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(200, 138, 75, ' + (0.24 + intensity * 0.62) + ')';
+              ctx.fill();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+
+
+</body></html>
