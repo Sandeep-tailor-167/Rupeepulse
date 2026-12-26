@@ -2,7 +2,7 @@
 backend/.env
 client_secret_*.json
 backend/client_secret_*.json
-
+docker-compose.yml
 # Python
 __pycache__/
 *.pyc

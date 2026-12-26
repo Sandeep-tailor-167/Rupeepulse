@@ -4,7 +4,7 @@
 
   const CATEGORIES = ['Food', 'Travel', 'Shopping', 'Bills', 'Subscriptions',
     'Education', 'Healthcare', 'Entertainment', 'Rent', 'Transfers', 'Income', 'Other'];
-  const CAT_COLORS = ['#2B140E', '#C88A4B', '#AD1457', '#6E735E', '#8F5720', '#565A48', '#0F766E', '#A16207'];
+  const CAT_COLORS = ['#2B140E', '#C88A4B', '#480014', '#6E735E', '#8F5720', '#565A48', '#0F766E', '#A16207'];
   const MAX_SLICES = 6;
   let summary = null;
   let gmailAccountId = null;
@@ -185,7 +185,7 @@
     const badge = $('paceBadge');
     if (badge) {
       const diff = projected - goal;
-      badge.textContent = (diff >= 0 ? '+' : '−') + RP.inr(Math.abs(diff)) + (diff >= 0 ? ' ahead' : ' behind');
+      badge.textContent = (diff >= 0 ? '+' : '−') + RP.inr(Math.abs(diff)).replace('₹', '₹') + (diff >= 0 ? ' ahead' : ' behind');
     }
   }
   window.__renderPace = renderPace;
@@ -211,7 +211,7 @@
     if (!btn) return;
     btn.addEventListener('click', async () => {
       if (!gmailAccountId) {
-        alert('No Gmail account connected. Connect one from the Profile page.');
+        alert('No Gmail account connected. Connect one from Profile (beta testers only).');
         return;
       }
       try {
@@ -268,8 +268,6 @@
       btn.classList.remove('border-jungle-outline-variant', 'bg-jungle-surface-lowest', 'text-jungle-on-surface');
       btn.classList.add('border-jungle-primary', 'bg-jungle-primary', 'text-jungle-on-primary');
       if (targetLabel) targetLabel.textContent = RP.inr(target);
-      window.RPGoal = target;
-      if (window.__renderPace) window.__renderPace();
     });
   });
 
